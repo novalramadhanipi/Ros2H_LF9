@@ -1,0 +1,21 @@
+# hasil build ROS (dibuat ulang oleh colcon build)
+build/
+install/
+log/
+
+# cache Python
+__pycache__/
+*.pyc
+
+# lintasan hasil generate (dibuat oleh make_track.py lewat docker/mulai.sh)
+src/worlds/lf_world.world
+
+# cadangan dan log uji pribadi
+arsip/
+*.bak*
+log_*.txt
+*.tar.gz
+
+# editor
+.vscode/
+*.swp

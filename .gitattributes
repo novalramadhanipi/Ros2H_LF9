@@ -1,0 +1,6 @@
+# Semua file memakai akhir baris Linux (LF), supaya skrip tidak rusak
+# kalau ada yang mengedit di Windows.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.urdf text eol=lf
