@@ -68,13 +68,12 @@ Kalau Gazebo terasa berat di laptop tanpa GPU: di
 `src/urdf/lf_robot.urdf` ganti `<visualize>true</visualize>`
 menjadi `<visualize>false</visualize>` (hanya untuk dirimu, jangan di-commit).
 
-## Aturan kerja bersama (Git)
+## Aturan git bersama
 
-- Jangan bekerja langsung di `main`. Buat cabang sendiri: `git switch -c nama/fitur`.
-- Sebelum mulai bekerja: `git pull`.
-- Jangan commit `build/`, `install/`, `log/`, atau `lf_world.world` (sudah diabaikan otomatis).
-- Bagi pekerjaan per file supaya tidak bentrok (misalnya satu orang untuk URDF, satu orang untuk program).
-- Selesai satu bagian: push cabangmu, buat Pull Request, lalu digabung ke `main`.
+- Jangan langsung di `main`. Buat cabang sendiri dulu `git switch -c nama/fitur`.
+- Sebelum mulai prompt ini dulu `git pull`.
+- Jangan commit `build/`, `install/`, `log/`, atau `lf_world.world`.
+- Kalo selesai push cabangmu, buat Pull Request, lalu digabung ke `main`.
 
 ## Masalah umum
 
