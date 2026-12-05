@@ -12,6 +12,7 @@ class IRFollower(Node):
     def __init__(self):
         super().__init__('ir_follower')
 
+        self.declare_parameter('finish_stop', False)   # True = berhenti di zona finish
         self.declare_parameter('kp', 0.6)            # seberapa galak memutar
         self.declare_parameter('speed', 0.70)        # kecepatan maju (m/s)
         self.declare_parameter('threshold', 55.0)    # intensitas di bawah ini = garis
@@ -31,6 +32,7 @@ class IRFollower(Node):
 
         self.create_timer(0.01, self.control)   # kontrol 50 kali per detik
         self.last_error = 0.0
+        self.all_dark = 0
         self.count = 0
 
     def on_ir(self, i, msg):
@@ -55,9 +57,12 @@ class IRFollower(Node):
         search = self.get_parameter('search_turn').value
         slow_gain = self.get_parameter('slow_gain').value
         search_speed = self.get_parameter('search_speed').value
+        finish_stop = self.get_parameter('finish_stop').value
 
         aktif = [i for i in range(N) if self.on_line[i]]
         cmd = Twist()
+        if len(aktif) < N:
+            self.all_dark = 0
 
         if not aktif:
             # GARIS HILANG: tetap maju sambil berbelok ke sisi garis terakhir terlihat
@@ -66,7 +71,14 @@ class IRFollower(Node):
             cmd.angular.z = -s if self.last_error > 0 else s
             status = 'HILANG'
             error = self.last_error
+        elif len(aktif) == N and finish_stop and self.all_dark >= 15:
+            # ZONA FINISH: semua sensor gelap cukup lama -> berhenti
+            cmd.linear.x = 0.0
+            cmd.angular.z = 0.0
+            status = 'SELESAI'
+            error = 0.0
         elif len(aktif) == N:
+            self.all_dark += 1
             # SEMUA SENSOR GELAP (garis melintang): lurus pelan
             cmd.linear.x = speed * 0.5
             status = 'LURUS'
