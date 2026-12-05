@@ -35,7 +35,7 @@ def generate_launch_description():
         executable='spawn_entity.py',
         arguments=['-topic', 'robot_description',
                    '-entity', 'lf_robot',
-                   '-x', '0.0', '-y', '-0.6', '-z', '0.05'],
+                   '-x', '-4.189', '-y', '3.092', '-z', '0.05'],
         output='screen')
 
     # 4. Dikasih jeda 8 detik, supaya robot sudah muncul dan plugin selesai load
@@ -46,8 +46,8 @@ def generate_launch_description():
             executable='ir_follower.py',
             output='screen',
             parameters=[{'use_sim_time': True,
-             'kp': 2.4, 'speed': 0.8, 'threshold': 55.0,
-             'max_turn': 2.0, 'slow_gain': 0.0,
-             'search_turn': 1.5, 'search_speed': 0.4}])])
+             'kp': 0.65, 'speed': 0.08, 'threshold': 55.0,
+             'max_turn': 0.45, 'slow_gain': 0.7,
+             'search_turn': 0.12, 'search_speed': 0.10}])])
 
     return LaunchDescription([gazebo, rsp, spawn, follower])
