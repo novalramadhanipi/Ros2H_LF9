@@ -7,14 +7,29 @@ log/
 __pycache__/
 *.pyc
 
-# lintasan hasil generate (dibuat oleh make_track.py lewat docker/mulai.sh)
+# lintasan hasil generate (dibuat oleh make_track_image.py lewat docker/start_simulation.sh)
 src/worlds/lf_world.world
+src/worlds/lf_world_race3.world
+src/worlds/rute3_track.obj
+src/worlds/track_meta.json
+
+# gambar hasil olahan / debug (input tetap: rute3_reference.webp, rute3_route.png)
+src/worlds/rute3_mask.png
+src/worlds/rute3_skeleton.png
+src/worlds/rute3_track_mask.png
+src/worlds/rute3_middle_zoom.png
+src/worlds/rute3_waypoints_preview.png
 
 # cadangan dan log uji pribadi
 arsip/
 *.bak*
 log_*.txt
+*.log
 *.tar.gz
+
+# skrip uji sementara
+.tmp_*
+tmp_*
 
 # editor
 .vscode/
