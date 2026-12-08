@@ -13,6 +13,10 @@ src/worlds/lf_world_race3.world
 src/worlds/rute3_track.obj
 src/worlds/track_meta.json
 
+# dunia Classic hasil konversi line_track_gz.sdf (dibuat oleh convert_line_track_sdf.py)
+src/worlds/line_track_gz.world
+src/worlds/line_track_gz_meta.json
+
 # gambar hasil olahan / debug (input tetap: rute3_reference.webp, rute3_route.png)
 src/worlds/rute3_mask.png
 src/worlds/rute3_skeleton.png

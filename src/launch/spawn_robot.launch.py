@@ -1,19 +1,37 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
+from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription,
+                            OpaqueFunction, TimerAction)
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 import json
 
+# Dunia default: hasil konversi line_track_gz.sdf ke Gazebo Classic.
+DEFAULT_WORLD = 'line_track_gz.world'
 
-def generate_launch_description():
+# Metadata spawn per dunia. Dunia lain memakai track_meta.json (race3).
+META_BY_WORLD = {
+    'line_track_gz.world': 'line_track_gz_meta.json',
+}
+
+
+def launch_setup(context, *args, **kwargs):
     pkg = get_package_share_directory('line_follower_sim')
-    world_file = os.path.join(pkg, 'worlds', 'lf_world_race3.world')
+    gui = LaunchConfiguration('gui')
+    world_name = LaunchConfiguration('world').perform(context)
+
+    world_file = os.path.join(pkg, 'worlds', world_name)
+    if not os.path.exists(world_file):
+        raise RuntimeError(
+            f"World '{world_name}' tidak ditemukan di {world_file}. "
+            f"Jalankan src/worlds/convert_line_track_sdf.py untuk "
+            f"menghasilkan line_track_gz.world.")
 
     # Read track metadata for spawn pose
-    meta_path = os.path.join(pkg, 'worlds', 'track_meta.json')
+    meta_name = META_BY_WORLD.get(world_name, 'track_meta.json')
+    meta_path = os.path.join(pkg, 'worlds', meta_name)
     with open(meta_path, 'r') as f:
         meta = json.load(f)
 
@@ -21,12 +39,6 @@ def generate_launch_description():
     spawn_x = start['x']
     spawn_y = start['y']
     spawn_yaw = start['yaw']
-
-    # Argumen: gui:=false untuk jalan tanpa jendela Gazebo (server saja)
-    gui = LaunchConfiguration('gui')
-    declare_gui = DeclareLaunchArgument(
-        'gui', default_value='true',
-        description='Tampilkan Gazebo GUI (true/false)')
 
     # 1. Gazebo dengan lintasan
     gazebo = IncludeLaunchDescription(
@@ -46,7 +58,7 @@ def generate_launch_description():
         parameters=[{'robot_description': robot_desc,
                      'use_sim_time': True}])
 
-    # 3. Masukkan robot ke Gazebo, di atas garis awal (dari track_meta.json)
+    # 3. Masukkan robot ke Gazebo, di atas garis awal (dari metadata dunia)
     spawn = Node(
         package='gazebo_ros',
         executable='spawn_entity.py',
@@ -68,11 +80,28 @@ def generate_launch_description():
             parameters=[{'use_sim_time': True,
                          'kp': 2.0,
                          'kd': 0.05,
-                         'speed': 0.5,
+                         'speed': 0.4,
                          'threshold': 55.0,
                          'max_turn': 1.2,
                          'slow_gain': 0.5,
                          'search_turn': 0.55,
                          'search_speed': 0.02}])])
 
-    return LaunchDescription([declare_gui, gazebo, rsp, spawn, follower])
+    return [gazebo, rsp, spawn, follower]
+
+
+def generate_launch_description():
+    # Argumen: gui:=false untuk jalan tanpa jendela Gazebo (server saja)
+    gui = LaunchConfiguration('gui')
+    declare_gui = DeclareLaunchArgument(
+        'gui', default_value='true',
+        description='Tampilkan Gazebo GUI (true/false)')
+
+    # Argumen: world:=<nama file> di folder worlds.
+    declare_world = DeclareLaunchArgument(
+        'world', default_value=DEFAULT_WORLD,
+        description='File dunia Gazebo (default: line_track_gz.world, '
+                    'hasil konversi line_track_gz.sdf)')
+
+    return LaunchDescription([declare_gui, declare_world,
+                              OpaqueFunction(function=launch_setup)])

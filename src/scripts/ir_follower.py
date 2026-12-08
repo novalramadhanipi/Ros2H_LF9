@@ -25,6 +25,9 @@ class IRFollower(Node):
         self.declare_parameter('search_speed', 0.02)  # kecepatan maju saat mencari garis
         self.declare_parameter('alpha', 0.35)         # tapis low-pass untuk error
         self.declare_parameter('lost_grace', 0.25)    # coast sebelum mulai mencari (s)
+        self.declare_parameter('reacquire_speed', 0.04)
+        self.declare_parameter('reacquire_time', 0.25)
+
 
         self.pub = self.create_publisher(Twist, '/cmd_vel', 10)
 
@@ -44,6 +47,7 @@ class IRFollower(Node):
         self.no_line_since = None
         self.search_dir = 1.0          # +1 = kiri, -1 = kanan
         self.count = 0
+        self.reacquire_since = None
 
         # --- berlangganan ke 7 sensor IR ---
         for i in range(N):
@@ -125,6 +129,8 @@ class IRFollower(Node):
         search_speed = self.get_parameter('search_speed').value
         alpha = self.get_parameter('alpha').value
         lost_grace = self.get_parameter('lost_grace').value
+        reacquire_speed = self.get_parameter('reacquire_speed').value
+        reacquire_time = self.get_parameter('reacquire_time').value
 
         now = self.now()
         cmd = Twist()
@@ -141,11 +147,16 @@ class IRFollower(Node):
         center, total = self.line_centroid(threshold)
         max_y = (N - 1) / 2.0 * JARAK
 
-        # ---------------- Garis terlihat ----------------
+                # ---------------- Garis terlihat ----------------
         if center is not None:
+            was_lost = (
+                self.no_line_since is not None or
+                self.state in ('SEARCH', 'REACQUIRE')
+            )
+
             self.no_line_since = None
 
-            err = center / max_y          # + = garis di kiri, - = kanan
+            err = center / max_y
             self.last_error = err
             self.filtered_error = (
                 (1.0 - alpha) * self.filtered_error + alpha * err)
@@ -153,22 +164,48 @@ class IRFollower(Node):
                 self.filtered_error - self.prev_filtered_error) / DT
             self.prev_filtered_error = self.filtered_error
 
-            # Semua sensor hitam: persimpangan / garis melintang -> lurus.
+            # Masuk REACQUIRE setelah garis ditemukan kembali
+            if was_lost and self.state != 'REACQUIRE':
+                self.reacquire_since = now
+                self.set_state('REACQUIRE')
+
+            elif self.state == 'REACQUIRE':
+                if self.reacquire_since is None:
+                    self.reacquire_since = now
+
+                elif now - self.reacquire_since >= reacquire_time:
+                    self.reacquire_since = None
+                    self.set_state('FOLLOW')
+
+            else:
+                self.set_state('FOLLOW')
+
+            # Perhitungan koreksi arah menggunakan PD
             if len(self.active) >= N - 1:
                 turn = 0.0
                 v = speed * 0.5
             else:
                 turn = kp * self.filtered_error + kd * derivative
                 turn = max(-max_turn, min(max_turn, turn))
-                v = speed * (1.0 - slow_gain * min(abs(self.filtered_error), 1.0))
+
+                v = speed * (
+                    1.0 - slow_gain *
+                    min(abs(self.filtered_error), 1.0)
+                )
+
+            # Batasi kecepatan selama proses recovery
+            if self.state == 'REACQUIRE':
+                v = min(v, reacquire_speed)
 
             cmd.linear.x = v
             cmd.angular.z = turn
             self.last_turn = turn
-            self.set_state('FOLLOW')
 
         # ---------------- Garis hilang ----------------
         else:
+            # Batalkan konfirmasi jika garis kembali hilang
+            self.reacquire_since = None
+
             if self.no_line_since is None:
                 self.no_line_since = now
 
@@ -179,10 +216,13 @@ class IRFollower(Node):
                 cmd.linear.x = speed * 0.5
                 cmd.angular.z = self.last_turn * 0.8
                 self.set_state('COAST')
+
             else:
                 # Arah awal mengikuti sisi terakhir garis terlihat.
                 if self.state != 'SEARCH':
-                    self.search_dir = 1.0 if self.last_error >= 0.0 else -1.0
+                    self.search_dir = (
+                        1.0 if self.last_error >= 0.0 else -1.0
+                    )
                     self.state_since = now
 
                 cmd.linear.x = search_speed
