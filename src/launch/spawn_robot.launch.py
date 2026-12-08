@@ -78,14 +78,18 @@ def launch_setup(context, *args, **kwargs):
             executable='ir_follower.py',
             output='screen',
             parameters=[{'use_sim_time': True,
-                         'kp': 2.0,
-                         'kd': 0.05,
+                         'kp': 3.0,
+                         'kd': 0.1,
                          'speed': 0.4,
                          'threshold': 55.0,
-                         'max_turn': 1.2,
-                         'slow_gain': 0.5,
-                         'search_turn': 0.55,
-                         'search_speed': 0.02}])])
+                         'max_turn': 2.0,
+                         'slow_gain': 0.3,
+                         'search_turn': 3.0,
+                         'search_speed': 0.02,
+                         'alpha': 0.35,
+                         'lost_grace': 0.25,
+                         'reacquire_speed': 0.04,
+                         'reacquire_time': 0.25}])])
 
     return [gazebo, rsp, spawn, follower]
 

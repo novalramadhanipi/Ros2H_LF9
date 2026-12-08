@@ -15,13 +15,13 @@ class IRFollower(Node):
     def __init__(self):
         super().__init__('ir_follower')
 
-        self.declare_parameter('kp', 1.2)             # proportional gain
-        self.declare_parameter('kd', 0.05)            # derivative gain (kecil!)
-        self.declare_parameter('speed', 0.08)         # kecepatan maju maksimal (m/s)
+        self.declare_parameter('kp', 3.0)             # proportional gain
+        self.declare_parameter('kd', 0.1)             # derivative gain (kecil!)
+        self.declare_parameter('speed', 0.4)          # kecepatan maju maksimal (m/s)
         self.declare_parameter('threshold', 55.0)     # intensitas di bawah ini = garis
-        self.declare_parameter('max_turn', 1.2)       # putaran maksimum (rad/s)
-        self.declare_parameter('slow_gain', 0.5)      # 0 = tidak melambat di belokan
-        self.declare_parameter('search_turn', 0.55)   # putaran saat mencari garis (rad/s)
+        self.declare_parameter('max_turn', 2.0)       # putaran maksimum (rad/s)
+        self.declare_parameter('slow_gain', 0.3)      # 0 = tidak melambat di belokan
+        self.declare_parameter('search_turn', 3.0)    # putaran saat mencari garis (rad/s)
         self.declare_parameter('search_speed', 0.02)  # kecepatan maju saat mencari garis
         self.declare_parameter('alpha', 0.35)         # tapis low-pass untuk error
         self.declare_parameter('lost_grace', 0.25)    # coast sebelum mulai mencari (s)
