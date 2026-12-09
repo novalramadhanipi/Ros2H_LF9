@@ -259,8 +259,8 @@ class IRFollower(Node):
 
             if lost_for < lost_grace:
                 # Coast sebentar: pertahankan arah, jangan langsung berhenti.
-                cmd.linear.x = speed * 0.7
-                cmd.angular.z = self.last_turn * 1.0
+                cmd.linear.x = speed * 0.5
+                cmd.angular.z = self.last_turn * 0.8
                 self.set_state('COAST')
 
             else:
