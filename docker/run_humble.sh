@@ -72,7 +72,7 @@ else
             OPSI_GPU+=(--group-add "$(stat -c '%g' "$f")")
           fi
         done
-        GRAFIK=()
+        GRAFIK=(-e INTEL_FORCE_PROBE=b090)
         ;;
       nvidia)
         echo "[run] Mode GPU: Linux (NVIDIA Container Toolkit)"
@@ -91,12 +91,38 @@ else
   fi
 fi
 
+# ===== Perbaiki "Error getting username: no matching password record" =====
+# Gazebo (lewat libignition-transport) memanggil getpwuid(getuid()). Saat
+# container dijalankan dengan --user UID:GID milik host, UID tersebut belum
+# tentu ada di /etc/passwd container, sehingga lookup gagal dan gzclient
+# mencetak error di atas. Kita buat /etc/passwd dan /etc/group sementara yang
+# berisi akun image + akun host, lalu mount read-only ke container.
+RUNTIME_DIR="${TMPDIR:-/tmp}/lf_humble-uid-$(id -u)"
+mkdir -p "$RUNTIME_DIR"
+PASSWD_FILE="$RUNTIME_DIR/passwd"
+GROUP_FILE="$RUNTIME_DIR/group"
+
+# Ambil daftar akun bawaan image supaya user sistem tetap bisa di-resolve.
+docker run --rm --entrypoint cat "$IMAGE" /etc/passwd > "$PASSWD_FILE" 2>/dev/null || true
+docker run --rm --entrypoint cat "$IMAGE" /etc/group  > "$GROUP_FILE"  2>/dev/null || true
+
+# Tambahkan akun host bila UID/GID-nya belum terdaftar.
+if ! awk -F: -v u="$(id -u)" '$3 == u { found = 1 } END { exit !found }' "$PASSWD_FILE"; then
+  printf '%s:x:%s:%s:%s:/home/dev:/bin/bash\n' \
+    "$(id -un)" "$(id -u)" "$(id -g)" "$(id -un)" >> "$PASSWD_FILE"
+fi
+if ! awk -F: -v g="$(id -g)" '$3 == g { found = 1 } END { exit !found }' "$GROUP_FILE"; then
+  printf '%s:x:%s:\n' "$(id -gn)" "$(id -g)" >> "$GROUP_FILE"
+fi
+
 docker run -it --rm --init \
   --name lf_humble \
   --user "$(id -u):$(id -g)" \
   "${OPSI_GUI[@]}" \
   "${OPSI_GPU[@]}" \
   "${GRAFIK[@]}" \
+  -v "$PASSWD_FILE":/etc/passwd:ro \
+  -v "$GROUP_FILE":/etc/group:ro \
   -v "$REPO":/ws \
   -w /ws \
   "$IMAGE" \

@@ -68,6 +68,27 @@ Kalau Gazebo terasa berat di laptop tanpa GPU: di
 `src/urdf/lf_robot.urdf` ganti `<visualize>true</visualize>`
 menjadi `<visualize>false</visualize>` (hanya untuk dirimu, jangan di-commit).
 
+## Lintasan (race 3)
+
+Gambar asli `src/worlds/rute3_route.png` berisi zigzag seperti simbol resistor
+dengan tikungan hampir 180°, sehingga tidak bisa diikuti robot 21 cm dengan
+barisan sensor IR 14 cm. Karena itu `src/worlds/make_track_image.py` mengubah
+bentuk makro sirkuit (mulai di penanda hijau, jalur atas, tikungan kanan, jalur
+tengah, tikungan kiri) menjadi satu loop halus yang bisa dilalui:
+
+- lebar garis 3 cm, tinggi 2 mm, radius minimum ±0,17 m
+- panjang satu putaran ±15,7 m
+- output: `rute3_track.obj`, `lf_world_race3.world`, `track_meta.json`,
+  dan `rute3_track_preview.png` (semua hasil generate, tidak di-commit)
+
+Jalankan ulang generator (di dalam container) dengan:
+
+```bash
+cd /ws/src/worlds && python3 make_track_image.py
+```
+
+`docker/start_simulation.sh` sudah menjalankannya otomatis sebelum build.
+
 ## Aturan git bersama
 
 - Jangan langsung di `main`. Buat cabang sendiri dulu `git switch -c nama/fitur`.

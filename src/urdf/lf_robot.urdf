@@ -245,7 +245,7 @@
     <dynamics damping="0.0005" friction="0.0"/>
   </joint>
 
-  <!-- ======== GARIS PENANDA HITAM DI RODA ======== -->
+  <!-- GARIS PENANDA HITAM DI RODA -->
   <link name="left_marker">
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -281,6 +281,324 @@
     <child link="right_marker"/>
     <origin xyz="0 -0.01365 0" rpy="0 0 0"/>
   </joint>
+
+  <!-- ===== ARRAY SENSOR IR (7 sensor, straightened) ===== -->
+  <link name="ir_bar">
+    <visual>
+      <origin xyz="0.10 0 -0.0273" rpy="0 0 0"/>
+      <geometry><box size="0.008 0.1398 0.006"/></geometry>
+    </visual>
+    <inertial>
+      <mass value="0.002"/>
+      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="ir_bar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_bar"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Sensor IR ke-0 -->
+  <link name="ir_0_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="ir_0_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_0_link"/>
+    <origin xyz="0.10 -0.0699 -0.0273" rpy="0 1.5708 0"/>
+  </joint>
+  <gazebo reference="ir_0_link">
+    <sensor type="ray" name="ir_0">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.001</min>
+          <max>0.05</max>
+          <resolution>0.001</resolution>
+        </range>
+      </ray>
+      <plugin name="ir_0_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/ir</namespace>
+          <argument>~/out:=ir_0</argument>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>ir_0_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Sensor IR ke-1 -->
+  <link name="ir_1_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="ir_1_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_1_link"/>
+    <origin xyz="0.10 -0.0466 -0.0273" rpy="0 1.5708 0"/>
+  </joint>
+  <gazebo reference="ir_1_link">
+    <sensor type="ray" name="ir_1">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.001</min>
+          <max>0.05</max>
+          <resolution>0.001</resolution>
+        </range>
+      </ray>
+      <plugin name="ir_1_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/ir</namespace>
+          <argument>~/out:=ir_1</argument>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>ir_1_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Sensor IR ke-2 -->
+  <link name="ir_2_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="ir_2_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_2_link"/>
+    <origin xyz="0.10 -0.0233 -0.0273" rpy="0 1.5708 0"/>
+  </joint>
+  <gazebo reference="ir_2_link">
+    <sensor type="ray" name="ir_2">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.001</min>
+          <max>0.05</max>
+          <resolution>0.001</resolution>
+        </range>
+      </ray>
+      <plugin name="ir_2_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/ir</namespace>
+          <argument>~/out:=ir_2</argument>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>ir_2_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Sensor IR ke-3 -->
+  <link name="ir_3_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="ir_3_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_3_link"/>
+    <origin xyz="0.10 0.0000 -0.0273" rpy="0 1.5708 0"/>
+  </joint>
+  <gazebo reference="ir_3_link">
+    <sensor type="ray" name="ir_3">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.001</min>
+          <max>0.05</max>
+          <resolution>0.001</resolution>
+        </range>
+      </ray>
+      <plugin name="ir_3_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/ir</namespace>
+          <argument>~/out:=ir_3</argument>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>ir_3_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Sensor IR ke-4 -->
+  <link name="ir_4_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="ir_4_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_4_link"/>
+    <origin xyz="0.10 0.0233 -0.0273" rpy="0 1.5708 0"/>
+  </joint>
+  <gazebo reference="ir_4_link">
+    <sensor type="ray" name="ir_4">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.001</min>
+          <max>0.05</max>
+          <resolution>0.001</resolution>
+        </range>
+      </ray>
+      <plugin name="ir_4_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/ir</namespace>
+          <argument>~/out:=ir_4</argument>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>ir_4_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Sensor IR ke-5 -->
+  <link name="ir_5_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="ir_5_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_5_link"/>
+    <origin xyz="0.10 0.0466 -0.0273" rpy="0 1.5708 0"/>
+  </joint>
+  <gazebo reference="ir_5_link">
+    <sensor type="ray" name="ir_5">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.001</min>
+          <max>0.05</max>
+          <resolution>0.001</resolution>
+        </range>
+      </ray>
+      <plugin name="ir_5_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/ir</namespace>
+          <argument>~/out:=ir_5</argument>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>ir_5_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Sensor IR ke-6 -->
+  <link name="ir_6_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="ir_6_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_6_link"/>
+    <origin xyz="0.10 0.0699 -0.0273" rpy="0 1.5708 0"/>
+  </joint>
+  <gazebo reference="ir_6_link">
+    <sensor type="ray" name="ir_6">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.001</min>
+          <max>0.05</max>
+          <resolution>0.001</resolution>
+        </range>
+      </ray>
+      <plugin name="ir_6_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/ir</namespace>
+          <argument>~/out:=ir_6</argument>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>ir_6_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
 
   <!-- ===== TANDUK UNICORN MELENGKUNG ===== -->
   <link name="horn">
@@ -378,10 +696,6 @@
       <origin xyz="0.14144 0 0.10842" rpy="0 0.588 0"/>
       <geometry><cylinder radius="0.01625" length="0.0078"/></geometry>
     </visual>
-    <visual>
-      <origin xyz="0.16016 0 0.13416" rpy="0 0.6673 0"/>
-      <geometry><cylinder radius="0.01235" length="0.0078"/></geometry>
-    </visual>
     <inertial>
       <mass value="0.010985"/>
       <inertia ixx="3.71293e-07" iyy="3.71293e-07" izz="3.71293e-07"
@@ -400,20 +714,6 @@
     <visual>
       <origin xyz="0.026 0 0.04355" rpy="0 -3.1416 0"/>
       <geometry><box size="0.08034 0.026 0.0052"/></geometry>
-F=/ws/src/line_follower_sim/urdf/lf_robot.urdf
-grep -n "update_rate\|max_wheel" $F
-nano -l $F    </visual>
-    <visual>
-      <origin xyz="-0.039 0 0.0442" rpy="0 -3.1166 0"/>
-      <geometry><box size="0.05356 0.026 0.0052"/></geometry>
-    </visual>
-    <visual>
-      <origin xyz="-0.08775 0 0.04849" rpy="0 -2.9857 0"/>
-      <geometry><box size="0.04745 0.026 0.0052"/></geometry>
-    </visual>
-    <visual>
-      <origin xyz="-0.12675 0 0.06175" rpy="0 -2.6012 0"/>
-      <geometry><box size="0.039 0.026 0.0052"/></geometry>
     </visual>
     <inertial>
       <mass value="0.010985"/>
@@ -438,7 +738,7 @@ nano -l $F    </visual>
       <geometry><box size="0.05356 0.0195 0.0052"/></geometry>
     </visual>
     <visual>
-      <origin xyz="-0.08775 0.02275 0.04849" rpy="0 -2.9857 0"/>
+      <origin xyz="-0.08775 0 0.04849" rpy="0 -2.9857 0"/>
       <geometry><box size="0.04745 0.0195 0.0052"/></geometry>
     </visual>
     <visual>
@@ -576,300 +876,5 @@ nano -l $F    </visual>
   </gazebo>
 
   <!-- ===== ARRAY SENSOR IR: di bawah bagian depan bodi ===== -->
-
-  <link name="ir_0_link">
-    <inertial>
-      <mass value="0.001"/>
-      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="ir_0_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="ir_0_link"/>
-    <origin xyz="0.0731 -0.0699 -0.0273" rpy="0 1.5708 0"/>
-  </joint>
-  <gazebo reference="ir_0_link">
-    <sensor type="ray" name="ir_0">
-      <always_on>true</always_on>
-      <update_rate>100</update_rate>
-      <visualize>true</visualize>
-      <ray>
-        <scan>
-          <horizontal>
-            <samples>1</samples>
-            <resolution>1</resolution>
-            <min_angle>0</min_angle>
-            <max_angle>0</max_angle>
-          </horizontal>
-        </scan>
-        <range>
-          <min>0.005</min>
-          <max>0.05</max>
-          <resolution>0.001</resolution>
-        </range>
-      </ray>
-      <plugin name="ir_0_plugin" filename="libgazebo_ros_ray_sensor.so">
-        <ros>
-          <namespace>/ir</namespace>
-          <argument>~/out:=ir_0</argument>
-        </ros>
-        <output_type>sensor_msgs/LaserScan</output_type>
-        <frame_name>ir_0_link</frame_name>
-      </plugin>
-    </sensor>
-  </gazebo>
-
-  <link name="ir_1_link">
-    <inertial>
-      <mass value="0.001"/>
-      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="ir_1_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="ir_1_link"/>
-    <origin xyz="0.1082 -0.0466 -0.0273" rpy="0 1.5708 0"/>
-  </joint>
-  <gazebo reference="ir_1_link">
-    <sensor type="ray" name="ir_1">
-      <always_on>true</always_on>
-      <update_rate>100</update_rate>
-      <visualize>true</visualize>
-      <ray>
-        <scan>
-          <horizontal>
-            <samples>1</samples>
-            <resolution>1</resolution>
-            <min_angle>0</min_angle>
-            <max_angle>0</max_angle>
-          </horizontal>
-        </scan>
-        <range>
-          <min>0.005</min>
-          <max>0.05</max>
-          <resolution>0.001</resolution>
-        </range>
-      </ray>
-      <plugin name="ir_1_plugin" filename="libgazebo_ros_ray_sensor.so">
-        <ros>
-          <namespace>/ir</namespace>
-          <argument>~/out:=ir_1</argument>
-        </ros>
-        <output_type>sensor_msgs/LaserScan</output_type>
-        <frame_name>ir_1_link</frame_name>
-      </plugin>
-    </sensor>
-  </gazebo>
-
-  <link name="ir_2_link">
-    <inertial>
-      <mass value="0.001"/>
-      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="ir_2_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="ir_2_link"/>
-    <origin xyz="0.1212 -0.0233 -0.0273" rpy="0 1.5708 0"/>
-  </joint>
-  <gazebo reference="ir_2_link">
-    <sensor type="ray" name="ir_2">
-      <always_on>true</always_on>
-      <update_rate>100</update_rate>
-      <visualize>true</visualize>
-      <ray>
-        <scan>
-          <horizontal>
-            <samples>1</samples>
-            <resolution>1</resolution>
-            <min_angle>0</min_angle>
-            <max_angle>0</max_angle>
-          </horizontal>
-        </scan>
-        <range>
-          <min>0.005</min>
-          <max>0.05</max>
-          <resolution>0.001</resolution>
-        </range>
-      </ray>
-      <plugin name="ir_2_plugin" filename="libgazebo_ros_ray_sensor.so">
-        <ros>
-          <namespace>/ir</namespace>
-          <argument>~/out:=ir_2</argument>
-        </ros>
-        <output_type>sensor_msgs/LaserScan</output_type>
-        <frame_name>ir_2_link</frame_name>
-      </plugin>
-    </sensor>
-  </gazebo>
-
-  <link name="ir_3_link">
-    <inertial>
-      <mass value="0.001"/>
-      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="ir_3_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="ir_3_link"/>
-    <origin xyz="0.125 0.0000 -0.0273" rpy="0 1.5708 0"/>
-  </joint>
-  <gazebo reference="ir_3_link">
-    <sensor type="ray" name="ir_3">
-      <always_on>true</always_on>
-      <update_rate>100</update_rate>
-      <visualize>true</visualize>
-      <ray>
-        <scan>
-          <horizontal>
-            <samples>1</samples>
-            <resolution>1</resolution>
-            <min_angle>0</min_angle>
-            <max_angle>0</max_angle>
-          </horizontal>
-        </scan>
-        <range>
-          <min>0.005</min>
-          <max>0.05</max>
-          <resolution>0.001</resolution>
-        </range>
-      </ray>
-      <plugin name="ir_3_plugin" filename="libgazebo_ros_ray_sensor.so">
-        <ros>
-          <namespace>/ir</namespace>
-          <argument>~/out:=ir_3</argument>
-        </ros>
-        <output_type>sensor_msgs/LaserScan</output_type>
-        <frame_name>ir_3_link</frame_name>
-      </plugin>
-    </sensor>
-  </gazebo>
-
-  <link name="ir_4_link">
-    <inertial>
-      <mass value="0.001"/>
-      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="ir_4_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="ir_4_link"/>
-    <origin xyz="0.1212 0.0233 -0.0273" rpy="0 1.5708 0"/>
-  </joint>
-  <gazebo reference="ir_4_link">
-    <sensor type="ray" name="ir_4">
-      <always_on>true</always_on>
-      <update_rate>100</update_rate>
-      <visualize>true</visualize>
-      <ray>
-        <scan>
-          <horizontal>
-            <samples>1</samples>
-            <resolution>1</resolution>
-            <min_angle>0</min_angle>
-            <max_angle>0</max_angle>
-          </horizontal>
-        </scan>
-        <range>
-          <min>0.005</min>
-          <max>0.05</max>
-          <resolution>0.001</resolution>
-        </range>
-      </ray>
-      <plugin name="ir_4_plugin" filename="libgazebo_ros_ray_sensor.so">
-        <ros>
-          <namespace>/ir</namespace>
-          <argument>~/out:=ir_4</argument>
-        </ros>
-        <output_type>sensor_msgs/LaserScan</output_type>
-        <frame_name>ir_4_link</frame_name>
-      </plugin>
-    </sensor>
-  </gazebo>
-
-  <link name="ir_5_link">
-    <inertial>
-      <mass value="0.001"/>
-      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="ir_5_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="ir_5_link"/>
-    <origin xyz="0.1082 0.0466 -0.0273" rpy="0 1.5708 0"/>
-  </joint>
-  <gazebo reference="ir_5_link">
-    <sensor type="ray" name="ir_5">
-      <always_on>true</always_on>
-      <update_rate>100</update_rate>
-      <visualize>true</visualize>
-      <ray>
-        <scan>
-          <horizontal>
-            <samples>1</samples>
-            <resolution>1</resolution>
-            <min_angle>0</min_angle>
-            <max_angle>0</max_angle>
-          </horizontal>
-        </scan>
-        <range>
-          <min>0.005</min>
-          <max>0.05</max>
-          <resolution>0.001</resolution>
-        </range>
-      </ray>
-      <plugin name="ir_5_plugin" filename="libgazebo_ros_ray_sensor.so">
-        <ros>
-          <namespace>/ir</namespace>
-          <argument>~/out:=ir_5</argument>
-        </ros>
-        <output_type>sensor_msgs/LaserScan</output_type>
-        <frame_name>ir_5_link</frame_name>
-      </plugin>
-    </sensor>
-  </gazebo>
-
-  <link name="ir_6_link">
-    <inertial>
-      <mass value="0.001"/>
-      <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </link>
-  <joint name="ir_6_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="ir_6_link"/>
-    <origin xyz="0.0731 0.0699 -0.0273" rpy="0 1.5708 0"/>
-  </joint>
-  <gazebo reference="ir_6_link">
-    <sensor type="ray" name="ir_6">
-      <always_on>true</always_on>
-      <update_rate>100</update_rate>
-      <visualize>true</visualize>
-      <ray>
-        <scan>
-          <horizontal>
-            <samples>1</samples>
-            <resolution>1</resolution>
-            <min_angle>0</min_angle>
-            <max_angle>0</max_angle>
-          </horizontal>
-        </scan>
-        <range>
-          <min>0.005</min>
-          <max>0.05</max>
-          <resolution>0.001</resolution>
-        </range>
-      </ray>
-      <plugin name="ir_6_plugin" filename="libgazebo_ros_ray_sensor.so">
-        <ros>
-          <namespace>/ir</namespace>
-          <argument>~/out:=ir_6</argument>
-        </ros>
-        <output_type>sensor_msgs/LaserScan</output_type>
-        <frame_name>ir_6_link</frame_name>
-      </plugin>
-    </sensor>
-  </gazebo>
-
+  <!-- IR already defined above in the link/joint/gazebo sections -->
 </robot>
-

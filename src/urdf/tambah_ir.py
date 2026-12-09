@@ -4,10 +4,10 @@ import sys
 
 URDF = 'lf_robot.urdf'
 N = 7                  # jumlah sensor
-JARAK = 0.015          # jarak antar sensor (m)
-X = 0.103              # posisi depan dari pusat bodi (m)
-Z = -0.018             # tinggi terhadap base_link (m), sekitar 1,2 cm dari lantai
-LIHAT_SINAR = 'true'   # ganti 'false' kalau simulasi terasa berat
+JARAK = 0.0233         # jarak antar sensor (m)
+X = 0.10               # posisi depan dari pusat bodi (m)
+Z = -0.0273            # tinggi terhadap base_link (m)
+LIHAT_SINAR = 'false'  # ganti 'true' kalau ingin melihat sinar sensor
 
 teks = open(URDF).read()
 if 'ir_0_link' in teks:
@@ -27,7 +27,7 @@ blok = f'''
   <!-- ===== ARRAY SENSOR IR ({N} sensor) ===== -->
   <link name="ir_bar">
     <visual>
-      <origin xyz="{X} 0 {Z + 0.004:.4f}" rpy="0 0 0"/>
+      <origin xyz="{X} 0 {Z:.4f}" rpy="0 0 0"/>
       <geometry><box size="0.008 {lebar:.3f} 0.006"/></geometry>
     </visual>
     <inertial>
@@ -72,7 +72,7 @@ for i in range(N):
           </horizontal>
         </scan>
         <range>
-          <min>0.005</min>
+          <min>0.001</min>
           <max>0.05</max>
           <resolution>0.001</resolution>
         </range>

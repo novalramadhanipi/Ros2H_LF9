@@ -3,6 +3,8 @@ FROM osrf/ros:humble-desktop
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y \
+    software-properties-common \
+    libgl1-mesa-dri \
     ros-humble-gazebo-ros-pkgs \
     ros-humble-xacro \
     ros-humble-robot-state-publisher \
@@ -10,7 +12,12 @@ RUN apt-get update && apt-get install -y \
     mesa-utils \
     libxml2-utils \
     python3-numpy \
+    python3-pil \
+    python3-scipy \
+    python3-skimage \
     nano \
+  && add-apt-repository -y ppa:kisak/turtle \
+  && apt-get update && apt-get dist-upgrade -y \
   && rm -rf /var/lib/apt/lists/*
 
 # Folder HOME yang bisa ditulis siapa saja (container jalan sebagai pengguna biasa)
