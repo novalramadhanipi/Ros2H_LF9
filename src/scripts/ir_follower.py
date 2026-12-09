@@ -5,6 +5,7 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import LaserScan
 from geometry_msgs.msg import Twist
+from nav_msgs.msg import Odometry
 
 N = 7            # jumlah sensor (harus sama dengan tambah_ir.py)
 JARAK = 0.0233   # jarak antar sensor (m)
@@ -27,6 +28,11 @@ class IRFollower(Node):
         self.declare_parameter('lost_grace', 0.25)    # coast sebelum mulai mencari (s)
         self.declare_parameter('reacquire_speed', 0.04)
         self.declare_parameter('reacquire_time', 0.25)
+        self.declare_parameter('finish_stop', True)
+        self.declare_parameter('finish_x', 2.78)
+        self.declare_parameter('finish_y', -0.92)
+        self.declare_parameter('finish_half_x', 0.13)
+        self.declare_parameter('finish_half_y', 0.15)
 
 
         self.pub = self.create_publisher(Twist, '/cmd_vel', 10)
@@ -34,6 +40,7 @@ class IRFollower(Node):
         self.intensity = [100.0] * N   # intensitas terakhir tiap sensor
         self.valid = [False] * N       # apakah jarak sensor masuk akal
         self.active = []               # indeks sensor yang melihat garis
+        self.pose_xy = None            # posisi robot dari /odom
 
         self.last_seen = None
         self.filtered_error = 0.0
@@ -42,11 +49,12 @@ class IRFollower(Node):
         self.last_turn = 0.0
 
         # State machine
-        self.state = 'SEARCH'          # FOLLOW | COAST | SEARCH
+        self.state = 'SEARCH'          # FOLLOW | COAST | SEARCH | REACQUIRE | FINISHED
         self.state_since = self.now()
         self.no_line_since = None
         self.search_dir = 1.0          # +1 = kiri, -1 = kanan
         self.count = 0
+        self.t0 = None                 # waktu sim saat mulai bergerak
         self.reacquire_since = None
 
         # --- berlangganan ke 7 sensor IR ---
@@ -55,11 +63,17 @@ class IRFollower(Node):
                 LaserScan, f'/ir/ir_{i}',
                 lambda msg, i=i: self.on_ir(i, msg), 10)
 
+        self.create_subscription(Odometry, '/odom', self.on_odom, 10)
+
         self.create_timer(DT, self.control)
 
     # ------------------------------------------------------------------ #
     def now(self):
         return self.get_clock().now().nanoseconds / 1e9
+
+    def on_odom(self, msg):
+        p = msg.pose.pose.position
+        self.pose_xy = (p.x, p.y)
 
     def on_ir(self, i, msg):
         if not msg.ranges:
@@ -131,9 +145,41 @@ class IRFollower(Node):
         lost_grace = self.get_parameter('lost_grace').value
         reacquire_speed = self.get_parameter('reacquire_speed').value
         reacquire_time = self.get_parameter('reacquire_time').value
+        finish_stop = self.get_parameter('finish_stop').value
+        finish_x = self.get_parameter('finish_x').value
+        finish_y = self.get_parameter('finish_y').value
+        finish_half_x = self.get_parameter('finish_half_x').value
+        finish_half_y = self.get_parameter('finish_half_y').value
 
         now = self.now()
         cmd = Twist()
+        if self.t0 is None and self.last_seen is not None:
+            self.t0 = now
+
+        # Berhenti saat berada di kotak merah finish; otomatis reset jika dipindah jauh (mis. gz model ke start)
+        if finish_stop and self.pose_xy is not None:
+            rx, ry = self.pose_xy
+            in_finish = (abs(rx - finish_x) <= finish_half_x and
+                         abs(ry - finish_y) <= finish_half_y)
+            if self.state == 'FINISHED':
+                if math.hypot(rx - finish_x, ry - finish_y) > max(finish_half_x, finish_half_y) + 0.35:
+                    self.no_line_since = None
+                    self.reacquire_since = None
+                    self.filtered_error = 0.0
+                    self.prev_filtered_error = 0.0
+                    self.last_error = 0.0
+                    self.last_turn = 0.0
+                    self.set_state('SEARCH')
+                else:
+                    self.publish_stop()
+                    return
+            elif in_finish:
+                self.set_state('FINISHED')
+                self.publish_stop()
+                self.get_logger().info(
+                    f'FINISH tercapai di ({rx:.2f}, {ry:.2f}) dalam '
+                    f'{now - (self.t0 or now):.1f} s - robot berhenti')
+                return
 
         # Tunggu data sensor pertama; jangan bergerak sebelum sensor siap.
         if self.last_seen is None:
@@ -213,8 +259,8 @@ class IRFollower(Node):
 
             if lost_for < lost_grace:
                 # Coast sebentar: pertahankan arah, jangan langsung berhenti.
-                cmd.linear.x = speed * 0.5
-                cmd.angular.z = self.last_turn * 0.8
+                cmd.linear.x = speed * 0.7
+                cmd.angular.z = self.last_turn * 1.0
                 self.set_state('COAST')
 
             else:
