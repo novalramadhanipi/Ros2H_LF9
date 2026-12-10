@@ -19,8 +19,7 @@ Ubuntu/Windows yang dipakai.
 10. [Konfigurasi dan tuning](#konfigurasi-dan-tuning)
 11. [Topik ROS](#topik-ros)
 12. [Memakai GPU (opsional)](#memakai-gpu-opsional)
-13. [Alur kerja git tim](#alur-kerja-git-tim)
-14. [Masalah umum](#masalah-umum)
+13. [Masalah umum](#masalah-umum)
  
 ---
  
@@ -491,15 +490,6 @@ Tips:
 - Cek merek GPU di Linux: `lspci | grep -E "VGA|3D"`.
 - Laptop Linux dengan Intel dan NVIDIA: coba mode Intel dulu (`GPU_MODE=dri`), karena paling sederhana.
  
-## Alur kerja git tim
- 
-- Jangan langsung bekerja di `main`. Buat cabang sendiri: `git switch -c nama/fitur`.
-- Sebelum mulai, selalu `git pull` dulu.
-- Jangan commit `build/`, `install/`, `log/`, atau file hasil generate (lihat daftar di bagian
-  [Struktur repositori](#struktur-repositori)).
-- Setelah selesai, push cabangmu, buat **Pull Request**, lalu digabung ke `main`.
-- Semua file memakai akhir baris Linux (LF) lewat `.gitattributes`, jadi aman diedit dari Windows.
- 
 ## Masalah umum
  
 | Masalah | Solusi |
@@ -513,13 +503,7 @@ Tips:
 | Robot diam dan terus berputar (`SEARCH`) | Garis tidak terbaca: cek `ros2 topic echo /ir/ir_3 --field intensities` dan nilai `threshold` |
 | Robot langsung berhenti saat spawn | Posisi spawn masuk kotak finish, atau data IR belum ada (log: `Data sensor IR timeout`) |
 | `Error getting username: no matching password record` | Sudah ditangani `run_humble.sh` (membuat `/etc/passwd` sementara). Pastikan memakai skrip itu |
- 
-## Pengembangan lanjutan (ide)
- 
-- Mengisi `description`, `maintainer`, dan `license` di `src/package.xml` (masih `TODO`).
-- Menjalankan ulang uji lintasan Race 3 dengan parameter kontrol terbaru.
-- Membuat pengujian otomatis (`gui:=false`) yang memeriksa robot mencapai finish.
- 
+
 ## Tim
  
 Proyek kelompok **9**.
