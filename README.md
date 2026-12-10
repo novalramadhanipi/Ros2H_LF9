@@ -522,9 +522,12 @@ Tips:
  
 ## Tim
  
-Proyek kelompok **LF9**. Tambahkan daftar anggota dan peran masing-masing di sini.
+Proyek kelompok **9**.
  
-## Lisensi
- 
-Belum ditentukan. Tambahkan file `LICENSE` sesuai kebutuhan.
- 
+| No | Nama | NIM |
+|---|---|---|
+| 1 | Diva Maharani Putri | 25/556014/PA/23332 |
+| 2 | Almira Ahadia Agustin | 25/561232/PA/23660 |
+| 3 | Kayla Aura Nandra | 25/561405/PA/23668 |
+| 4 | Giantitavia Seca Septia | 25/565351/PA/23842 |
+| 5 | Noval Ramadhani Putra Indarto | 25/568219/PA/23990 |
